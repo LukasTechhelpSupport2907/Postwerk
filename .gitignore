@@ -1,0 +1,4 @@
+*.xpi
+*.zip
+.env
+postwerk-einstellungen.json
