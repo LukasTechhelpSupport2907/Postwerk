@@ -1,0 +1,54 @@
+{
+ "manifest_version": 3,
+ "name": "Postwerk",
+ "version": "1.2.0",
+ "description": "Sortiert, kategorisiert und verschiebt Mails mit Claude, Gemini, Ollama oder OpenAI.",
+ "browser_specific_settings": {
+  "gecko": {
+   "id": "postwerk@techhelp-support.de",
+   "strict_min_version": "128.0"
+  }
+ },
+ "icons": {
+  "64": "icon.svg"
+ },
+ "permissions": [
+  "storage",
+  "menus",
+  "messagesRead",
+  "messagesMove",
+  "messagesUpdate",
+  "messagesTags",
+  "messagesTagsList",
+  "accountsRead",
+  "accountsFolders",
+  "compose"
+ ],
+ "host_permissions": [
+  "https://api.anthropic.com/*",
+  "https://generativelanguage.googleapis.com/*",
+  "https://api.openai.com/*",
+  "http://localhost/*",
+  "http://127.0.0.1/*",
+  "https://ollama.com/*"
+ ],
+ "background": {
+  "scripts": [
+   "core.js",
+   "bg.js"
+  ]
+ },
+ "action": {
+  "default_popup": "popup.html",
+  "default_title": "Postwerk",
+  "default_icon": "icon.svg"
+ },
+ "options_ui": {
+  "page": "options.html",
+  "open_in_tab": true
+ },
+ "homepage_url": "https://postwerk.techhelp-support.de",
+ "optional_host_permissions": [
+  "*://*/*"
+ ]
+}
