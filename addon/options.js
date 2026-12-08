@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);let s,folders=[["auto","Ordner wie Kategorie"],["none","Nicht verschieben"]];
-const NUM=["minConf","maxOut","maxDay","maxChars","maxMails","temp","junk"],TXT=["lang","extra","sysSort","sysSum","sysReply","skip"],BOX=["tag","move","auto","unread"];
+const NUM=["minConf","maxOut","maxDay","maxChars","maxMails","temp","junk"],TXT=["lang","extra","sysSort","sysSum","sysReply"],BOX=["tag","move","auto","unread"];
 const el=(tag,props)=>Object.assign(document.createElement(tag),props);
 function remover(d){d.append(el("button",{textContent:"Entfernen",onclick:()=>d.remove()}));}
 function row(c={}){
@@ -18,7 +18,7 @@ function models(list){
 }
 function read(){
   s.key[s.provider]=$("key").value.trim();
-  for(const k of ["ollama","openai"])s[k]=$(k).value.trim().replace(/\/$/,"");
+  for(const k of ["openai"])s[k]=$(k).value.trim().replace(/\/$/,"");
 }
 async function check(){
   read();models([]);$("state").textContent="Prüfe …";
@@ -26,11 +26,17 @@ async function check(){
   catch(e){s.verified[s.provider]=false;$("state").textContent="Keine Verbindung. "+e.message;}
 }
 function show(){$("key").value=s.key[s.provider]||"";models([]);$("state").textContent="";if(s.verified[s.provider])check();}
+const acc=location.hash.slice(1);
 async function init(){
-  s=await settings();
+  s=await settings(acc);
   const walk=(list,pre)=>list.forEach(f=>{folders.push([f.id,pre+f.name]);walk(f.subFolders||[],pre+f.name+"/");});
-  for(const a of await messenger.accounts.list())walk(await messenger.folders.getSubFolders(a.rootFolder.id,true),a.name+": ");
-  for(const k of ["provider","ollama","openai",...NUM,...TXT])$(k).value=s[k];
+  $("acc").append(new Option("Standard (Konten ohne eigene Einstellungen)",""));
+  for(const a of await messenger.accounts.list()){
+    $("acc").append(new Option((a.identities[0]?.email||a.name)+(s.profiles[a.id]?" (eigene)":""),a.id));
+    if(a.id==acc)walk(await messenger.folders.getSubFolders(a.rootFolder.id,true),"");
+  }
+  $("acc").value=acc;$("reset").hidden=!s.profiles[acc];
+  for(const k of ["provider","openai",...NUM,...TXT])$(k).value=s[k];
   for(const k of BOX)$(k).checked=s[k];
   s.cats.forEach(row);s.prompts.forEach(prompt_);show();
 }
@@ -39,8 +45,9 @@ $("provider").onchange=()=>{s.provider=$("provider").value;show();};
 $("key").oninput=()=>{s.verified[s.provider]=false;models([]);};
 $("load").onclick=async()=>{
   read();
-  const url=s.provider=="ollama"?s.ollama:s.provider=="openai"?s.openai:null;
-  if(url){const u=new URL(url);if(!await messenger.permissions.request({origins:[`${u.protocol}//${u.hostname}/*`]}))return;}
+  const url={claude:"https://api.anthropic.com",gemini:"https://generativelanguage.googleapis.com",openai:s.openai}[s.provider];
+  let u;try{u=new URL(url);}catch(e){$("state").textContent="Die Adresse ist ungültig.";return;}
+  if(!await messenger.permissions.request({origins:[`${u.protocol}//${u.hostname}/*`]})){$("state").textContent="Ohne diese Berechtigung ist keine Verbindung möglich.";return;}
   check();
 };
 $("add").onclick=()=>row();$("addp").onclick=()=>prompt_();
@@ -55,16 +62,21 @@ $("save").onclick=async()=>{
   for(const k of BOX)s[k]=$(k).checked;
   s.cats=[...$("cats").children].map(d=>{const [n,t,c,f]=d.children;return {name:n.value.trim(),desc:t.value,color:c.value,folder:f.value}}).filter(c=>c.name);
   s.prompts=[...$("prompts").children].map(d=>({name:d.children[0].value.trim(),text:d.children[1].value})).filter(p=>p.name);
-  delete s.used;
-  await messenger.storage.local.set(s);$("out").textContent="Gespeichert";
+  const {profiles,used,acc:_,...data}=s;
+  if(acc){profiles[acc]=data;await messenger.storage.local.set({profiles});}
+  else await messenger.storage.local.set(data);$("out").textContent="Gespeichert";
 };
 $("export").onclick=async()=>{
-  const {key,used,verified,...data}=await settings();
+  const {key,used,verified,acc:_,...data}=await settings();
+  for(const p of Object.values(data.profiles)){delete p.key;delete p.verified;}
   el("a",{href:URL.createObjectURL(new Blob([JSON.stringify(data,null,1)])),download:"postwerk-einstellungen.json"}).click();
 };
 $("file").onchange=async()=>{
   try{
-    const {key,used,verified,ollama,openai,...data}=JSON.parse(await $("file").files[0].text());
+    const {key,used,verified,openai,...data}=JSON.parse(await $("file").files[0].text());
+    for(const p of Object.values(data.profiles||{})){delete p.key;delete p.openai;delete p.verified;}
     await messenger.storage.local.set(data);location.reload();
   }catch(e){$("out").textContent="Datei konnte nicht gelesen werden.";}
 };
+$("acc").onchange=()=>{location.hash=$("acc").value;location.reload();};
+$("reset").onclick=async()=>{const {profiles}=await settings();delete profiles[acc];await messenger.storage.local.set({profiles});location.reload();};

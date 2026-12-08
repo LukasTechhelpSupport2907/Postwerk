@@ -1,6 +1,6 @@
 # Postwerk
 
-Add-on für Thunderbird ab Version 128. Es sortiert Mails in Kategorien und Ordner, fasst sie zusammen und entwirft Antworten. Unterstützt werden die Ollama API, Claude, Gemini und OpenAI-kompatible Dienste.
+Add-on für Thunderbird ab Version 128. Es sortiert Mails in Kategorien und Ordner, fasst sie zusammen und entwirft Antworten. Unterstützt werden die Claude, Gemini und OpenAI-kompatible Dienste.
 
 ## Installieren
 Die XPI unter [Releases](https://github.com/LukasTechhelpSupport2907/Postwerk/releases) laden und in Thunderbird über "Add-on aus Datei installieren" wählen.

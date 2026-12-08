@@ -1,30 +1,15 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Postwerk für Thunderbird</title>
 <meta name="description" content="Postwerk: Thunderbird-Add-on, das Mails per KI sortiert, mit Anleitungen."><link rel="icon" href="icon.svg">
-<style>
-:root{box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);--bg:#f3f5ff;--fg:#161a33;--card:#fff;--link:#2438c8;color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14172b;--fg:#eef0ff;--card:#1f2340;--link:#a9b6ff;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#14172b;--fg:#eef0ff;--card:#1f2340;--link:#a9b6ff;color-scheme:dark}
-body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,sans-serif}
-header{background:#2438c8;color:#fff;padding:48px 20px}header>div,main{max-width:720px;margin:auto}
-h1{font-size:clamp(32px,7vw,56px);line-height:1.1;margin:0 0 12px}
-.mail{display:flex;justify-content:space-between;gap:10px;background:#fff;color:#161a33;border-radius:8px;padding:8px 14px;margin-top:8px}
-.mail b{background:#ffd23f;border-radius:4px;padding:0 8px}
-main{padding:12px 20px 48px}a{color:var(--link)}nav{display:flex;flex-wrap:wrap;gap:16px}
-h2{margin-top:40px}code,pre{background:var(--card);border-radius:6px;padding:2px 6px}pre{padding:12px;overflow-x:auto}
-</style></head><body>
-<header><div><h1>Postwerk für Thunderbird</h1><p>Postwerk vergibt Kategorien und verschiebt Mails in Ordner, mit Ollama, Claude, Gemini oder OpenAI.</p>
-<p><a href="postwerk-1.2.0.xpi" download style="display:inline-block;background:#ffd23f;color:#161a33;padding:10px 18px;border-radius:8px;font-weight:700;text-decoration:none">Add-on herunterladen</a></p>
-<div class="mail"><span>Ihre Rechnung für November</span><b>Rechnungen</b></div>
-<div class="mail"><span>Kannst du bis Freitag antworten?</span><b>Wichtig</b></div>
-<div class="mail"><span>Konto gesperrt! Jetzt klicken</span><b>Verdächtig</b></div></div></header>
+<style>:root{color-scheme:light dark}body{max-width:42em;margin:0 auto;padding:20px;font:17px/1.55 Georgia,serif}nav a{margin-right:14px;display:inline-block}pre,code{font-size:.9em}</style></head><body>
+<h1>Postwerk</h1><p>Ein Add-on für Thunderbird, das Mails in Kategorien und Ordner einsortiert. Dafür nutzt es Claude, Gemini oder OpenAI.</p><p><a href="postwerk-1.4.0.xpi" download>Postwerk 1.4.0 herunterladen</a></p>
 <main><nav><a href="#installation">Installation</a><a href="#ki">KI einrichten</a><a href="#bedienung">Bedienung</a><a href="#hilfe">Hilfe</a><a href="#datenschutz">Datenschutz</a><a href="https://github.com/LukasTechhelpSupport2907/Postwerk">Quellcode auf GitHub</a></nav>
 <h2 id="installation">Installation</h2><p>Du brauchst Thunderbird 128 oder neuer.</p>
-<ol><li>Die Datei <code>postwerk-1.2.0.xpi</code> speichern.</li><li>In Thunderbird „Add-ons und Themes“ öffnen.</li><li>Auf das Zahnrad klicken, dann „Add-on aus Datei installieren“.</li><li>Die XPI-Datei wählen und bestätigen.</li><li>In den Add-on-Einstellungen KI wählen, Modelle laden, speichern.</li></ol>
+<ol><li>Die Datei <code>postwerk-1.4.0.xpi</code> speichern.</li><li>In Thunderbird „Add-ons und Themes“ öffnen.</li><li>Auf das Zahnrad klicken, dann „Add-on aus Datei installieren“.</li><li>Die XPI-Datei wählen und bestätigen.</li><li>In den Add-on-Einstellungen KI wählen, Modelle laden, speichern.</li></ol>
 <h2 id="ki">KI einrichten</h2>
-<h3>Ollama API</h3><p>Melde dich bei ollama.com an und erstelle unter <a href="https://ollama.com/settings/keys">API keys</a> einen Schlüssel. Er kommt in die Einstellungen, die Adresse bleibt <code>https://ollama.com</code>. Eine Installation auf dem PC ist nicht nötig.</p>
-<h3>Claude, Gemini, OpenAI</h3><p>Schlüssel gibt es bei <a href="https://console.anthropic.com">Anthropic</a>, <a href="https://aistudio.google.com/apikey">Google AI Studio</a> und <a href="https://platform.openai.com/api-keys">OpenAI</a>. Die Kosten rechnet der jeweilige Anbieter ab.</p>
+<h3>Schlüssel besorgen</h3><p>Schlüssel gibt es bei <a href="https://console.anthropic.com">Anthropic</a>, <a href="https://aistudio.google.com/apikey">Google AI Studio</a> und <a href="https://platform.openai.com/api-keys">OpenAI</a>. Die Kosten rechnet der jeweilige Anbieter ab.</p>
 <p>Nach „Schlüssel prüfen“ erscheint die aktuelle Modellliste.</p>
 <h3>Kategorien, Ordner und Limits</h3><p>Vorhandene Thunderbird-Schlagwörter lassen sich als Kategorien übernehmen. Für jede Kategorie wählst du den Zielordner. Bei Limits schaltet 0 die Grenze ab. Eigene Prompts erscheinen als Knöpfe im Postwerk-Menü.</p>
+<h3>Mehrere Konten</h3><p>Oben in den Einstellungen wählst du das Konto. Kategorien, Zielordner, KI und Automatik gelten dann nur dafür. Eine Mail wird nie in den Ordner eines anderen Kontos verschoben.</p>
 <h2 id="bedienung">Bedienung</h2><ul><li>Mails markieren, Rechtsklick, „Mit Postwerk sortieren“.</li><li>Über das Postwerk-Symbol: Auswahl oder Ordner sortieren, zusammenfassen, Antwort entwerfen. Entwürfe werden nie automatisch gesendet.</li><li>„Neue Mails automatisch sortieren“ erst einschalten, wenn die Ergebnisse passen.</li><li>Eigene Kategorien brauchen einen Namen und eine kurze Beschreibung. Je genauer, desto besser.</li></ul>
 <p>Zum Testen zuerst „In Ordner verschieben“ ausschalten. Dann werden nur Schlagwörter vergeben. Eine Rückgängig-Funktion für ganze Sortierläufe gibt es noch nicht.</p>
 <h2 id="hilfe">Hilfe bei Fehlern</h2><ul><li>Fehler 401: API-Schlüssel prüfen.</li><li>Fehler 403: Das Modell ist in deinem Tarif oder mit diesem Schlüssel nicht freigegeben.</li><li>Fehler 429: Limit erreicht, später mit weniger Mails versuchen.</li><li>Nichts wird sortiert: Mindest-Sicherheit senken oder Beschreibungen verbessern.</li></ul>

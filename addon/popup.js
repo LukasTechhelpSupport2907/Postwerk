@@ -5,8 +5,8 @@ document.querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{
   const r=await messenger.runtime.sendMessage({cmd:b.dataset.c});out.textContent=r.text;
   if(r.text=="Gestartet")poll();
 });
-messenger.storage.local.get("prompts").then(({prompts=[{name:"Übersetzen"},{name:"Fehler korrigieren"}]})=>prompts.forEach((p,i)=>{
-  const b=document.createElement("button");b.className="wide";b.textContent=p.name;
+messenger.runtime.sendMessage({cmd:"prompts"}).then(list=>Array.isArray(list)&&list.forEach((name,i)=>{
+  const b=document.createElement("button");b.className="wide";b.textContent=name;
   b.onclick=async()=>{out.textContent="Arbeite …";out.textContent=(await messenger.runtime.sendMessage({cmd:"own",i})).text};
   document.getElementById("own").append(b);}));
 document.getElementById("opt").onclick=()=>messenger.runtime.openOptionsPage();

@@ -1,9 +1,20 @@
-const DEFAULTS={provider:"ollama",key:{},model:{},ollama:"https://ollama.com",openai:"https://api.openai.com/v1",maxOut:0,maxChars:4000,maxDay:0,maxMails:100,temp:0,lang:"Deutsch",extra:"",sysSort:"Du sortierst E-Mails.",sysSum:"Fasse die Mail kurz zusammen und nenne Aufgaben und Fristen.",sysReply:"Schreibe eine kurze Antwort in der Sprache der Mail. Keine unklaren Zusagen.",junk:0,unread:false,skip:"",used:{},verified:{},
+const DEFAULTS={provider:"gemini",key:{},model:{},openai:"https://api.openai.com/v1",maxOut:0,maxChars:4000,maxDay:0,maxMails:100,temp:0,lang:"Deutsch",extra:"",sysSort:"Du sortierst E-Mails.",sysSum:"Fasse die Mail kurz zusammen und nenne Aufgaben und Fristen.",sysReply:"Schreibe eine kurze Antwort in der Sprache der Mail. Keine unklaren Zusagen.",junk:0,unread:false,skip:"",used:{},profiles:{},verified:{},
 prompts:[{name:"Übersetzen",text:"Übersetze ins {%lang%}:\n{%mail_body%}"},{name:"Fehler korrigieren",text:"Korrigiere Rechtschreibung und Grammatik:\n{%mail_body%}"}],auto:false,move:true,tag:true,minConf:60,
 cats:[["Wichtig","Persönlich oder dringend, braucht eine Antwort","#d7263d"],["Rechnungen","Rechnungen, Zahlungen, Bestellungen","#1b8a5a"],["Arbeit","Beruf und Projekte","#2438c8"],["Newsletter","Newsletter und Werbung","#8a5cf6"],["Verdächtig","Spam oder Phishing","#e8710a"]].map(([name,desc,color])=>({name,desc,color}))};
-const settings=async()=>({...DEFAULTS,...await messenger.storage.local.get()});
+const settings=async acc=>{
+  const base={...DEFAULTS,...await messenger.storage.local.get()};
+  const s=structuredClone({...base,...(acc?base.profiles[acc]:null),profiles:base.profiles});
+  if(!["claude","gemini","openai"].includes(s.provider))s.provider=DEFAULTS.provider;
+  s.acc=acc||"";return s;
+};
 async function http(url,opt={}){
-  const r=await fetch(url,{...opt,signal:AbortSignal.timeout(120000)});
+  let r;
+  for(let i=0;;i++){
+    try{r=await fetch(url,{...opt,signal:AbortSignal.timeout(120000)});}
+    catch(e){throw new Error(`Keine Verbindung zu ${new URL(url).hostname}. Prüfe Internet, Firewall und Adresse.`);}
+    if(![429,503,529].includes(r.status)||i==2) break;
+    await new Promise(done=>setTimeout(done,3000*(i+1)));
+  }
   if(!r.ok) throw new Error(`Fehler ${r.status}: ${(await r.text()).slice(0,200)}`);
   return r.json();
 }
@@ -13,13 +24,6 @@ const claudeHead=k=>({"x-api-key":k,"anthropic-version":"2023-06-01","anthropic-
 const auth=k=>k?{authorization:"Bearer "+k}:{};
 const opt=(name,v)=>v>0?{[name]:v}:{};
 const P={
- ollama:{list:async(s,k)=>{
-   const l=(await http(s.ollama+"/api/tags",{headers:auth(k)})).models.map(m=>m.name);
-   const r=await fetch(s.ollama+"/api/chat",{method:"POST",headers:auth(k),body:JSON.stringify({model:l[0],stream:false,messages:[{role:"user",content:"1"}],options:{num_predict:1}})});
-   if(r.status==401) throw new Error("Der API-Schlüssel wurde abgelehnt.");
-   return l;},
-  ask:async(s,m,sys,t,k)=>{const r=await post(s.ollama+"/api/chat",auth(k),{model:m,stream:false,messages:[{role:"system",content:sys},{role:"user",content:t}],options:{...opt("num_predict",s.maxOut),...opt("temperature",s.temp)}});
-   return [r.message.content,(r.prompt_eval_count||0)+(r.eval_count||0)];}},
  claude:{list:async(s,k)=>(await http("https://api.anthropic.com/v1/models?limit=1000",{headers:claudeHead(k)})).data.map(m=>m.id),
   ask:async(s,m,sys,t,k)=>{const r=await post("https://api.anthropic.com/v1/messages",claudeHead(k),{model:m,max_tokens:s.maxOut||4096,...opt("temperature",s.temp),system:sys,messages:[{role:"user",content:t}]});
    return [r.content.map(c=>c.text||"").join(""),r.usage.input_tokens+r.usage.output_tokens];}},
@@ -33,11 +37,11 @@ const P={
 async function ask(s,sys,text){
   const m=s.model[s.provider];
   if(!m) throw new Error("Bitte zuerst in den Einstellungen ein Modell wählen.");
-  const day=new Date().toDateString();
-  let {used={}}=await messenger.storage.local.get("used");
+  const day=new Date().toDateString(), slot="used_"+s.acc;
+  let used=(await messenger.storage.local.get(slot))[slot]||{};
   if(used.day!=day) used={day,n:0};
   if(s.maxDay>0&&used.n>=s.maxDay) throw new Error("Das Tageslimit für Tokens ist erreicht.");
   const [out,n]=await P[s.provider].ask(s,m,`${sys}\n${s.extra}`,text,s.key[s.provider]);
-  await messenger.storage.local.set({used:{day,n:used.n+n}});
+  await messenger.storage.local.set({[slot]:{day,n:used.n+n}});
   return out;
 }

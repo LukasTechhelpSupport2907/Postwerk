@@ -1,9 +1,11 @@
 <!doctype html><meta charset="utf-8"><title>Postwerk einrichten</title><link rel="stylesheet" href="style.css">
 <body style="max-width:720px;margin:auto"><h1>Postwerk einrichten</h1>
+<label>Einstellungen für <select id="acc"></select></label>
+<p>Jedes Konto kann eigene Einstellungen haben. Vor dem Wechsel speichern. Zielordner wählst du beim jeweiligen Konto.</p>
+<button id="reset">Eigene Einstellungen dieses Kontos löschen</button>
 <h2>1. KI wählen</h2>
-<select id="provider"><option value="ollama">Ollama (lokal)</option><option value="claude">Claude</option><option value="gemini">Gemini</option><option value="openai">OpenAI</option></select>
+<select id="provider"><option value="claude">Claude</option><option value="gemini">Gemini</option><option value="openai">OpenAI</option></select>
 <label>API-Schlüssel<input id="key" type="password" class="wide"></label>
-<label>Ollama-API-Adresse<input id="ollama" class="wide"></label>
 <label>OpenAI-Adresse (auch kompatible Dienste)<input id="openai" class="wide"></label>
 <h2>2. Modell wählen</h2>
 <button id="load">Schlüssel prüfen und Modelle laden</button> <select id="model" disabled></select><div id="state" role="status"></div>
@@ -29,7 +31,6 @@
 <h2>Spam und Automatik</h2>
 <label>Als Junk markieren ab Spamwert in % (0 = aus) <input type="number" id="junk" min="0" max="100"></label>
 <label><input type="checkbox" id="unread"> Automatisch nur ungelesene Mails sortieren</label>
-<label>Konten ohne Automatik (Namen mit Komma trennen)<input id="skip" class="wide"></label>
 <h2>Sicherung</h2><p>API-Schlüssel werden nicht mit exportiert.</p>
 <button id="export">Einstellungen exportieren</button> <label>Importieren <input type="file" id="file" accept=".json"></label>
 <h2>Eigene Prompts</h2><p>Platzhalter: {%mail_body%}, {%mail_subject%}, {%author%}, {%lang%}</p>
